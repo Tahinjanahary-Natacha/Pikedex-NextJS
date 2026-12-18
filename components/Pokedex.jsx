@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import styles from './Pokedex.module.css';
 
 export default function Pokedex() {
   const [pokemonList, setPokemonList] = useState([]);
   const [search, setSearch] = useState('');
-  const [selectedPokemon, setSelectedPokemon] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchPokemonList = async () => {
@@ -74,7 +75,7 @@ export default function Pokedex() {
                   className={styles.card}
                   key={pokemon.id}
                   type="button"
-                  onClick={() => setSelectedPokemon(pokemon)}
+                  onClick={() => router.push(`/${pokemon.id}`)}
                   aria-label={`Voir les détails de ${pokemon.name}`}
                 >
                   <span className={styles.id}>#{String(pokemon.id).padStart(3, '0')}</span>
@@ -94,43 +95,6 @@ export default function Pokedex() {
         </>
       )}
 
-      {selectedPokemon && (
-        <div className={styles.modalOverlay} onClick={() => setSelectedPokemon(null)}>
-          <section
-            className={styles.modalContent}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="pokemon-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className={styles.closeButton}
-              type="button"
-              onClick={() => setSelectedPokemon(null)}
-              aria-label="Fermer"
-            >
-              ✕
-            </button>
-            <img className={styles.modalImage} src={getPokemonImage(selectedPokemon)} alt={selectedPokemon.name} />
-            <h2 className={styles.modalTitle} id="pokemon-title">
-              {selectedPokemon.name.toUpperCase()}
-            </h2>
-            <div className={styles.modalDetails}>
-              <p><strong>Taille :</strong> {selectedPokemon.height / 10} m</p>
-              <p><strong>Poids :</strong> {selectedPokemon.weight / 10} kg</p>
-            </div>
-            <h3 className={styles.statsHeader}>Statistiques de base</h3>
-            <div className={styles.statsGrid}>
-              {selectedPokemon.stats.map((stat) => (
-                <div className={styles.statRow} key={stat.stat.name}>
-                  <span className={styles.statName}>{stat.stat.name}</span>
-                  <span className={styles.statValue}>{stat.base_stat}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
     </main>
   );
 }
