@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import styles from './PokemonDetail.module.css';
 
 export default function PokemonDetailPage() {
   const { id } = useParams();
@@ -28,28 +29,35 @@ export default function PokemonDetailPage() {
 
         const data = await response.json();
         setPokemon(data);
-      } catch (err) {
+      } catch {
         setError('Impossible de trouver ce Pokémon.');
       } finally {
         setLoading(false);
       }
     };
 
-    if (id) {
-      fetchPokemon();
-    }
+    if (id) fetchPokemon();
   }, [id]);
 
   if (loading) {
-    return <p>Chargement du Pokémon...</p>;
+    return (
+      <main className={styles.message}>
+        Chargement du Pokémon...
+      </main>
+    );
   }
 
   if (error || !pokemon) {
     return (
-      <main>
-        <p>{error || 'Pokémon introuvable.'}</p>
-        <button onClick={() => router.push('/')}>
-          Retour à la Pokédex
+      <main className={styles.message}>
+        <p className={styles.error}>
+          {error || 'Pokémon introuvable.'}
+        </p>
+        <button
+          className={styles.backButton}
+          onClick={() => router.push('/')}
+        >
+          ← Retour à la Pokédex
         </button>
       </main>
     );
@@ -59,42 +67,116 @@ export default function PokemonDetailPage() {
     pokemon.sprites.other?.['official-artwork']?.front_default ||
     pokemon.sprites.front_default;
 
+
+const typeColors = {
+  normal: '#A8A878',
+  fire: '#F08030',
+  water: '#6890F0',
+  electric: '#F8D030',
+  grass: '#78C850',
+  ice: '#98D8D8',
+  fighting: '#C03028',
+  poison: '#A040A0',
+  ground: '#E0C068',
+  flying: '#A890F0',
+  psychic: '#F85888',
+  bug: '#A8B820',
+  rock: '#B8A038',
+  ghost: '#705898',
+  dragon: '#7038F8',
+  dark: '#705848',
+  steel: '#B8B8D0',
+  fairy: '#EE99AC',
+};
+
+const primaryColor = typeColors[pokemon.types[0].type.name] || '#30a7d7';
+
+
   return (
-    <main style={{ padding: '30px', textAlign: 'center' }}>
-      <button onClick={() => router.push('/')}>
+    <main className={styles.container}>
+      <button
+        className={styles.backButton}
+        onClick={() => router.push('/')}
+      >
         ← Retour à la Pokédex
       </button>
 
-      <h1>{pokemon.name.toUpperCase()}</h1>
-
-      <p>#{String(pokemon.id).padStart(3, '0')}</p>
-
-      {image && (
-        <img
-          src={image}
-          alt={pokemon.name}
-          width="250"
-          height="250"
-          style={{ objectFit: 'contain' }}
-        />
-      )}
-
-      <h2>Types</h2>
-      <p>
-        {pokemon.types.map((item) => item.type.name).join(' / ')}
-      </p>
-
-      <h2>Informations</h2>
-      <p>Taille : {pokemon.height / 10} m</p>
-      <p>Poids : {pokemon.weight / 10} kg</p>
-
-      <h2>Statistiques de base</h2>
-
-      {pokemon.stats.map((stat) => (
-        <p key={stat.stat.name}>
-          {stat.stat.name} : {stat.base_stat}
+      <section className={styles.content}>
+        <p className={styles.number}>
+          #{String(pokemon.id).padStart(3, '0')}
         </p>
-      ))}
+
+        <h1 className={styles.name}>{pokemon.name}</h1>
+
+        {image && (
+          <img
+            className={styles.image}
+            src={image}
+            alt={pokemon.name}
+          />
+        )}
+
+        <div className={styles.types}>
+          {pokemon.types.map((item) => (
+            <span
+                className={styles.typeBadge}
+                key={item.type.name}
+                style={{
+                    backgroundColor: typeColors[item.type.name] || '#30a7d7',
+                }}
+            >
+                {item.type.name}
+            </span>
+          ))}
+        </div>
+
+        <h2 className={styles.sectionTitle}>
+          Informations générales
+        </h2>
+
+        <div className={styles.information}>
+          <div className={styles.infoCard}>
+            <strong>Taille</strong>
+            {pokemon.height / 10} m
+          </div>
+
+          <div className={styles.infoCard}>
+            <strong>Poids</strong>
+            {pokemon.weight / 10} kg
+          </div>
+        </div>
+
+        <h2 className={styles.sectionTitle}>
+          Statistiques de base
+        </h2>
+
+        <div className={styles.stats}>
+          {pokemon.stats.map((stat) => (
+            <div className={styles.statRow} key={stat.stat.name}>
+              <span className={styles.statName}>
+                {stat.stat.name.replace('-', ' ')}
+              </span>
+
+              <div className={styles.statBar}>
+                <div
+                  className={styles.statProgress}
+                  style={{
+                    width: `${Math.min(
+                        (stat.base_stat / 255) * 100,
+                        100
+                    )}%`,
+                    backgroundColor: primaryColor,
+                }}
+                />
+              </div>
+
+              <span className={styles.statValue}>
+                {stat.base_stat}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
