@@ -196,3 +196,37 @@
   text-align: center;
   text-transform: capitalize;
 }
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.navigationButton {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 25px;
+  background: #e3350d;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.navigationButton:hover {
+  background: #b52a0a;
+}
+
+@media (max-width: 480px) {
+  .navigation {
+    flex-direction: column;
+  }
+
+  .navigationButton {
+    width: 100%;
+  }
+}

@@ -90,6 +90,8 @@ const typeColors = {
 };
 
 const primaryColor = typeColors[pokemon.types[0].type.name] || '#30a7d7';
+const previousPokemon = Number(id) > 1 ? Number(id) - 1 : null;
+const nextPokemon = Number(id) + 1;
 
 
   return (
@@ -100,6 +102,24 @@ const primaryColor = typeColors[pokemon.types[0].type.name] || '#30a7d7';
       >
         ← Retour à la Pokédex
       </button>
+
+      <div className={styles.navigation}>
+        {previousPokemon && (
+            <button
+                className={styles.navigationButton}
+                onClick={() => router.push(`/${previousPokemon}`)}
+            >
+                ← Pokémon précédent
+            </button>
+        )}
+
+  <button
+    className={styles.navigationButton}
+    onClick={() => router.push(`/${nextPokemon}`)}
+  >
+    Pokémon suivant →
+  </button>
+</div>
 
       <section className={styles.content}>
         <p className={styles.number}>
