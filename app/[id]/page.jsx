@@ -177,6 +177,29 @@ const primaryColor = typeColors[pokemon.types[0].type.name] || '#30a7d7';
           ))}
         </div>
       </section>
+              <h2 className={styles.sectionTitle}>
+          Capacités du Pokémon
+        </h2>
+
+        <div className={styles.abilities}>
+          {pokemon.abilities.map((item) => (
+            <span className={styles.abilityBadge} key={item.ability.name}>
+              {item.ability.name.replace('-', ' ')}
+            </span>
+          ))}
+        </div>
+
+        <h2 className={styles.sectionTitle}>
+          Quelques attaques
+        </h2>
+
+        <div className={styles.movesGrid}>
+          {pokemon.moves.slice(0, 12).map((item) => (
+            <span className={styles.moveItem} key={item.move.name}>
+              {item.move.name.replace('-', ' ')}
+            </span>
+          ))}
+        </div>
     </main>
   );
 }
